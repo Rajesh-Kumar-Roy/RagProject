@@ -1,0 +1,6 @@
+@RagApi_HostAddress = http://localhost:5118
+
+GET {{RagApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

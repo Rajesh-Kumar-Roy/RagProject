@@ -1,0 +1,58 @@
+<main class="container">
+  <header>
+    <h1>📚 My RAG Assistant</h1>
+    <p class="subtitle">Upload a document, then ask questions about it.</p>
+  </header>
+
+  <!-- Upload -->
+  <section class="upload">
+    <label class="upload-label">
+      <input type="file" accept=".pdf,.txt,.md"
+             (change)="onFileSelected($event)"
+             [disabled]="uploading()" />
+    </label>
+    @if (uploadStatus()) {
+      <p class="status">{{ uploadStatus() }}</p>
+    }
+  </section>
+
+  <!-- Chat messages -->
+  <section class="chat">
+    @if (messages().length === 0) {
+      <p class="empty">No messages yet. Ask something about your documents.</p>
+    }
+
+    @for (msg of messages(); track $index) {
+      <div class="msg" [class.user]="msg.role === 'user'">
+        <p class="msg-text">{{ msg.text }}</p>
+
+        @if (msg.sources && msg.sources.length > 0) {
+          <details class="sources">
+            <summary>Sources ({{ msg.sources.length }})</summary>
+            @for (s of msg.sources; track $index) {
+              <div class="source">
+                <strong>[{{ $index + 1 }}] {{ s.source }}</strong>
+                <span class="score">score {{ s.score.toFixed(2) }}</span>
+                <p>{{ s.text.length > 250 ? s.text.slice(0, 250) + '...' : s.text }}</p>
+              </div>
+            }
+          </details>
+        }
+      </div>
+    }
+
+    @if (loading()) {
+      <p class="thinking">🤔 Thinking... (first answer can take 10–30 seconds)</p>
+    }
+  </section>
+
+  <!-- Question input -->
+  <form class="ask" (ngSubmit)="send()">
+    <input name="question"
+           [(ngModel)]="question"
+           placeholder="Ask about your documents..."
+           [disabled]="loading()"
+           autocomplete="off" />
+    <button type="submit" [disabled]="loading() || !question().trim()">Send</button>
+  </form>
+</main>
